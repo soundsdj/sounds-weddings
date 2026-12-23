@@ -8,9 +8,9 @@
    Clarity    yd28luey3g
    Meta Pixel 860582841130253
 
-   The booking form lives on soundsdjevents.com, a different domain, so the
-   linker below carries the session across. Both domains use the same GA4 id,
-   which is what makes that work.
+   The date checker is Sounds HQ's (soundshq.ca/assets/date-checker.js) and the
+   consultation booking page lives on soundshq.ca, so the linker below carries
+   the session across.
 
    Events sent:
      check_date_click         any click on a Check Your Date / See the Prices CTA
@@ -24,7 +24,7 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
 gtag('js', new Date());
 
-var SDJ_LINKER = { 'domains': ['weddings.soundsdjevents.com', 'soundsdjevents.com'] };
+var SDJ_LINKER = { 'domains': ['weddings.soundsdjevents.com', 'soundsdjevents.com', 'soundshq.ca'] };
 gtag('config', 'G-7EG50CWDVF', { 'linker': SDJ_LINKER });
 
 /* Clarity and the Meta pixel load a moment after the page appears (or on the
@@ -113,12 +113,13 @@ document.addEventListener('click', function(e){
   }
 }, true);
 
-/* The form now lives on the page and redirects to /thanks on success, so the
+/* The date checker lives on the page and redirects to /thanks on success, so the
    thank-you page loading IS the conversion. Fired once, on view. */
 if (/^\/thanks\/?$/.test(location.pathname)) {
+  var sdjLeadId = ''; try { sdjLeadId = sessionStorage.getItem('sdj-lead') || ''; } catch (e) {}
   gtag('event', 'generate_lead', { 'page_name': 'thanks', 'currency': 'CAD', 'value': 2900 });
   /* Google Ads "Wedding Inquiry (landing form)", id 7790333453, primary.
      Value ($300 CAD) is fixed on the action itself. */
-  gtag('event', 'conversion', { 'send_to': 'AW-972541419/cYBcCI2c3IIdEOub388D' });
-  if (window.fbq) fbq('track', 'Lead');
+  gtag('event', 'conversion', { 'send_to': 'AW-972541419/cYBcCI2c3IIdEOub388D', 'transaction_id': sdjLeadId });
+  if (window.fbq) fbq('track', 'Lead', {}, sdjLeadId ? { eventID: sdjLeadId } : {});
 }
